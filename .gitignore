@@ -1,0 +1,30 @@
+# Secrets — NEVER commit. Private keys, seed phrases, RPC/API keys live in .env only.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+wallet*.json
+keypair*.json
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# Prisma generated client lives in node_modules (already ignored)
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
