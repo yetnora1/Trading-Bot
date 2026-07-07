@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A token the listener discovered. riskScore is an ESTIMATE of rug risk
+// (0 = fewest red flags found, 100 = most) — never a guarantee of safety.
+model Token {
+  address       String     @id
+  symbol        String
+  name          String?
+  source        String     // "pumpfun" | "raydium" | "meteora"
+  discoveredAt  DateTime   @default(now())
+  status        String     @default("new") // "new" | "scored" | "watching" | "dropped"
+  riskScore     Int?
+  redFlags      String[]
+  setup         String     @default("unclassified") // "momentum-continuation" | "consolidation-break" | "unclassified"
+  setupTaggedAt DateTime?
+  liquidityUsd  Float?
+  poolAddress   String?
+  lpMint        String? // Raydium LP mint when extracted — enables the LP burn check
+  positions     Position[]
+
+  @@index([status])
+  @@index([discoveredAt])
+}
+
+model Position {
+  id            String    @id @default(cuid())
+  tokenAddress  String
+  token         Token     @relation(fields: [tokenAddress], references: [address])
+  mode          String    // "paper" | "live"
+  status        String    @default("open") // "open" | "closed"
+  entryPrice    Float     // SOL per token at entry
+  entryAmount   Float     // SOL spent at entry
+  tokenQty      Float     // token quantity bought at entry
+  percentLeft   Float     @default(100)
+  stopPrice     Float?
+  highWater     Float?    // highest mark since entry; drives the trailing stop
+  realizedPnl   Float     @default(0) // SOL, closed portions only — the headline metric
+  unrealizedPnl Float     @default(0) // SOL, mark-to-market of the remainder
+  lastMark      Float?
+  openedAt      DateTime  @default(now())
+  closedAt      DateTime?
+  trades        Trade[]
+
+  @@index([status, mode])
+}
+
+model Trade {
+  id          String   @id @default(cuid())
+  positionId  String
+  position    Position @relation(fields: [positionId], references: [id])
+  side        String   // "buy" | "sell"
+  reason      String   // "entry" | "tp1" | "tp2" | "tp3" | "trailing-stop" | "stop-loss" | "honeypot-exit"
+  price       Float    // SOL per token
+  amountSol   Float
+  tokenQty    Float
+  feeSol      Float    @default(0)
+  txSignature String?
+  executedAt  DateTime @default(now())
+
+  @@index([positionId])
+}
+
+// Single-row operational state (circuit breaker etc.), read by the dashboard.
+model BotState {
+  id                 Int      @id @default(1)
+  tradingHalted      Boolean  @default(false)
+  haltReason         String?
+  sessionDate        String? // UTC YYYY-MM-DD the circuit breaker is tracking
+  sessionRealizedPnl Float    @default(0)
+  updatedAt          DateTime @updatedAt
+}

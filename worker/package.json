@@ -1,0 +1,22 @@
+{
+  "name": "@trench/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "observe": "tsx src/index.ts observe",
+    "trade": "tsx src/index.ts trade",
+    "report": "tsx src/report.ts",
+    "wallet:new": "tsx src/scripts/create-wallet.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solana/kit": "^2.1.1",
+    "@trench/shared": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.16.0",
+    "typescript": "^5.5.4"
+  }
+}

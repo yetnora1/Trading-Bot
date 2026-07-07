@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: trench-db
+    environment:
+      POSTGRES_USER: trench
+      POSTGRES_PASSWORD: trench
+      POSTGRES_DB: trench
+    ports:
+      - "5432:5432"
+    volumes:
+      - trench-pgdata:/var/lib/postgresql/data
+
+volumes:
+  trench-pgdata:

@@ -1,0 +1,36 @@
+{
+  "name": "trench-observer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal Solana memecoin observer & paper-first trading system. Risk scores are estimates, not guarantees.",
+  "workspaces": [
+    "shared",
+    "worker",
+    "dashboard"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "observe": "npm run --workspace worker observe",
+    "trade": "npm run --workspace worker trade",
+    "report": "npm run --workspace worker report",
+    "wallet:new": "npm run --workspace worker wallet:new",
+    "dashboard": "npm run --workspace dashboard dev",
+    "typecheck": "npm run --workspace worker typecheck && npm run --workspace dashboard typecheck"
+  },
+  "devDependencies": {
+    "prisma": "^6.10.0",
+    "typescript": "^5.5.4"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.1": true,
+    "prisma@6.19.3": true,
+    "sharp@0.34.5": true
+  }
+}
