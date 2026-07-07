@@ -12,6 +12,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "postinstall": "prisma generate",
     "db:up": "docker compose up -d db",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
